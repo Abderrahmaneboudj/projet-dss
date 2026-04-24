@@ -1,0 +1,14 @@
+{% extends "base.html" %} {% block content %}
+<h2>Filter Results</h2>
+{% if trips %}
+<ul>
+  {% for trip in trips %}
+  <li>
+    {{ trip.from }} → {{ trip.to }} | {{ trip.train_type }} | {{ trip.min_price
+    }} DA
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No trips found matching your criteria.</p>
+{% endif %} {% endblock %}

@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Railway Trip Management</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: #f5f7fa;
+        color: #333;
+      }
+
+      .navbar {
+        background: linear-gradient(135deg, #1a73e8, #0d47a1);
+        color: white;
+        padding: 1rem 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .navbar h1 {
+        font-size: 1.5rem;
+      }
+
+      .navbar nav {
+        margin-top: 0.5rem;
+      }
+
+      .navbar a {
+        color: white;
+        text-decoration: none;
+        margin-right: 1.5rem;
+        padding: 0.5rem 0;
+        display: inline-block;
+      }
+
+      .navbar a:hover {
+        text-decoration: underline;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .filter-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e0e0e0;
+      }
+
+      .filter-card h3 {
+        margin-bottom: 1rem;
+        color: #1a73e8;
+      }
+
+      .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: flex-end;
+      }
+
+      .filter-group {
+        flex: 1;
+        min-width: 150px;
+      }
+
+      .filter-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        color: #666;
+      }
+
+      .filter-group input,
+      .filter-group select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 0.9rem;
+      }
+
+      .filter-group button {
+        background: #1a73e8;
+        color: white;
+        border: none;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .filter-group button:hover {
+        background: #0d47a1;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e0e0e0;
+      }
+
+      .stat-card h3 {
+        color: #1a73e8;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+        border-bottom: 2px solid #e8f0fe;
+        padding-bottom: 0.5rem;
+      }
+
+      .train-count {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .price-item {
+        margin-bottom: 1rem;
+        padding: 0.5rem;
+        background: #f8f9fa;
+        border-radius: 6px;
+      }
+
+      .price-line {
+        font-weight: bold;
+        color: #1a73e8;
+        margin-bottom: 0.5rem;
+      }
+
+      .trips-table {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+      }
+
+      .trips-table table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .trips-table th {
+        background: #f8f9fa;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #e0e0e0;
+      }
+
+      .trips-table td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .trips-table tr:hover {
+        background: #f8f9fa;
+      }
+
+      .trip-link {
+        color: #1a73e8;
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .trip-link:hover {
+        text-decoration: underline;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        background: #e8f0fe;
+        color: #1a73e8;
+        border-radius: 4px;
+        font-size: 0.8rem;
+      }
+
+      footer {
+        text-align: center;
+        padding: 2rem;
+        color: #666;
+        font-size: 0.8rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <h1>🚆 Railway Trip Management System</h1>
+      <nav>
+        <a href="/">🏠 Home</a>
+        <a href="/search">🔍 Search Trip</a>
+        <a
+          href="#"
+          onclick="
+            document
+              .getElementById('filterSection')
+              .scrollIntoView({ behavior: 'smooth' });
+            return false;
+          "
+          >⚙️ Filter</a
+        >
+      </nav>
+    </div>
+
+    <div class="container">
+      <!-- Student Info -->
+      <div
+        style="
+          text-align: center;
+          margin-bottom: 2rem;
+          padding: 0.5rem;
+          background: #e8f0fe;
+          border-radius: 8px;
+        "
+      >
+        <strong>Students:</strong> Abderrahmane boudjellali /saighi amine /
+        maria | <strong>Group:</strong> 1 | <strong>Module:</strong> DSS -
+        Semi-Structured-Data | <strong>Project:</strong> Railway Trip Management
+      </div>
+
+      <!-- Filter Section -->
+      <div id="filterSection" class="filter-card">
+        <h3>🔍 Filter Trips</h3>
+        <form class="filter-form" action="/filter" method="get">
+          <div class="filter-group">
+            <label>Departure City</label>
+            <input type="text" name="departure" placeholder="e.g., Oran" />
+          </div>
+          <div class="filter-group">
+            <label>Arrival City</label>
+            <input type="text" name="arrival" placeholder="e.g., Algiers" />
+          </div>
+          <div class="filter-group">
+            <label>Train Type</label>
+            <select name="train_type">
+              <option value="">All</option>
+              <option value="Normal">Normal</option>
+              <option value="Rapid">Rapid</option>
+              <option value="Coradia">Coradia</option>
+              <option value="Express">Express</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Max Price (DA)</label>
+            <input type="number" name="max_price" placeholder="e.g., 1000" />
+          </div>
+          <div class="filter-group">
+            <button type="submit">Apply Filters</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Statistics Section (ElementTree) -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>📊 Trips per Train Type</h3>
+          {% for train_type, count in stats.train_counts.items() %}
+          <div class="train-count">
+            <span>{{ train_type }}</span>
+            <span
+              ><strong>{{ count }}</strong> trip{% if count > 1 %}s{% endif
+              %}</span
+            >
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="stat-card">
+          <h3>💰 Price Statistics per Line</h3>
+          {% for line_code, data in stats.price_stats.items() %}
+          <div class="price-item">
+            <div class="price-line">
+              Line {{ line_code }} ({{ data.from }} → {{ data.to }})
+            </div>
+            <div>
+              🟢 Cheapest: {{ data.cheapest.price }} DA (Trip {{
+              data.cheapest.trip_code }} - {{ data.cheapest.class }})
+            </div>
+            <div>
+              🔴 Most expensive: {{ data.expensive.price }} DA (Trip {{
+              data.expensive.trip_code }} - {{ data.expensive.class }})
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- All Trips Table -->
+      <div class="trips-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Trip Code</th>
+              <th>Line</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Departure</th>
+              <th>Arrival</th>
+              <th>Train</th>
+              <th>Min Price</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for trip in trips %}
+            <tr>
+              <td><strong>{{ trip.code }}</strong></td>
+              <td><span class="badge">{{ trip.line_code }}</span></td>
+              <td>{{ trip.from }}</td>
+              <td>{{ trip.to }}</td>
+              <td>{{ trip.departure_time }}</td>
+              <td>{{ trip.arrival_time }}</td>
+              <td>{{ trip.train_type }}</td>
+              <td>{{ trip.min_price }} DA</td>
+              <td>
+                <a href="/trip/{{ trip.code }}" class="trip-link">Details →</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      DSS Project - Railway Trip Management | XML, XSLT, Flask, DOM, ElementTree
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Details - Railway Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-container">
+            <h1>🚆 Railway Trip Management</h1>
+            <nav>
+                <a href="/">🏠 Home</a>
+                <a href="/search">🔍 Search Trip</a>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="container">
+        {% if error %}
+        <div class="error-card">
+            <div class="error-icon">❌</div>
+            <h2>Trip Not Found</h2>
+            <p>{{ error }}</p>
+            <p>The trip code you entered does not exist in our database.</p>
+            <div class="example-codes">
+                <strong>Valid trip codes:</strong>
+                <span>T101</span> <span>T102</span> <span>T103</span>
+                <span>T201</span> <span>T203</span> <span>T301</span>
+                <span>T501</span> <span>T901</span> <span>T1001</span>
+                <span>T1101</span> <span>T1201</span>
+            </div>
+            <a href="/search" class="btn-primary">Try Again</a>
+        </div>
+        {% elif trip %}
+        <div class="trip-detail-card">
+            <!-- Header with gradient -->
+            <div class="detail-header">
+                <div class="header-badge">Trip Details</div>
+                <div class="trip-code-large">{{ trip.code }}</div>
+                <div class="train-type-badge">{{ trip.train_type }}</div>
+            </div>
+            
+            <!-- Route Information -->
+            <div class="route-section">
+                <div class="route-station">
+                    <div class="station-label">Departure</div>
+                    <div class="station-name">{{ trip.departure_station }}</div>
+                    <div class="station-time">⏰ {{ trip.departure_time }}</div>
+                </div>
+                <div class="route-arrow">
+                    <span>→</span>
+                    <div class="line-code">{{ trip.line_code }}</div>
+                </div>
+                <div class="route-station">
+                    <div class="station-label">Arrival</div>
+                    <div class="station-name">{{ trip.arrival_station }}</div>
+                    <div class="station-time">⏰ {{ trip.arrival_time }}</div>
+                </div>
+            </div>
+            
+            <!-- Classes and Prices -->
+            <div class="classes-section">
+                <h3>🎫 Available Classes & Prices</h3>
+                <div class="classes-grid">
+                    {% for class in trip.classes %}
+                    <div class="class-card {% if class.type == 'VIP' %}vip{% else %}economy{% endif %}">
+                        <div class="class-type">{{ class.type }}</div>
+                        <div class="class-price">{{ class.price }} <span>DA</span></div>
+                        {% if class.type == 'VIP' %}
+                        <div class="class-badge">⭐ Premium Service</div>
+                        {% else %}
+                        <div class="class-badge">Standard</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Days of Operation -->
+            <div class="days-section">
+                <h3>📅 Operating Days</h3>
+                <div class="days-container">
+                    {% set days_list = trip.days.split(',') %}
+                    <div class="day {% if 'mon' in days_list %}active{% endif %}">Mon</div>
+                    <div class="day {% if 'tue' in days_list %}active{% endif %}">Tue</div>
+                    <div class="day {% if 'wed' in days_list %}active{% endif %}">Wed</div>
+                    <div class="day {% if 'thu' in days_list %}active{% endif %}">Thu</div>
+                    <div class="day {% if 'fri' in days_list %}active{% endif %}">Fri</div>
+                    <div class="day {% if 'sat' in days_list %}active{% endif %}">Sat</div>
+                    <div class="day {% if 'sun' in days_list %}active{% endif %}">Sun</div>
+                </div>
+            </div>
+            
+            <!-- Journey Duration -->
+            <div class="duration-section">
+                <div class="duration-card">
+                    <span class="duration-icon">⏱️</span>
+                    <div class="duration-info">
+                        <div class="duration-label">Journey Duration</div>
+                        <div class="duration-value">
+                            {% set start = trip.departure_time.split(':')|map('int')|list %}
+                            {% set end = trip.arrival_time.split(':')|map('int')|list %}
+                            {% set start_minutes = start[0] * 60 + start[1] %}
+                            {% set end_minutes = end[0] * 60 + end[1] %}
+                            {% set duration = end_minutes - start_minutes %}
+                            {% set hours = duration // 60 %}
+                            {% set minutes = duration % 60 %}
+                            {{ hours }}h {% if minutes > 0 %}{{ minutes }}min{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <div class="action-buttons">
+                <a href="/search" class="btn-secondary">🔍 New Search</a>
+                <a href="/" class="btn-primary">🏠 Back to Home</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <footer>
+        <p>DSS Project - Railway Trip Management | Using DOM API for trip details | XML, XSLT, Flask</p>
+    </footer>
+</body>
+</html>
